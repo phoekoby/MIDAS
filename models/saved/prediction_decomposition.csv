@@ -1,0 +1,4 @@
+metric,normal_mean,normal_std,attack_mean,attack_std,separation_ratio
+Reconstruction Loss,0.0072188606,0.122714914,,,
+Prediction Loss,0.0089775,0.05413306,,,
+Combined (a=0.8),0.007570589,0.102146484,,,

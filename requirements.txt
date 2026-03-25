@@ -1,0 +1,24 @@
+# Core ML
+torch>=2.0.0
+scikit-learn>=1.3.0
+numpy>=1.24.0
+pandas>=2.0.0
+joblib>=1.3.0
+
+# Visualization
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# Scientific computing
+scipy>=1.10.0
+tqdm>=4.65.0
+
+# Graph analysis (optional — only needed for network topology)
+networkx>=3.0
+
+# Data collection (optional — only needed for live cluster deployment)
+clickhouse-driver>=0.2.9
+drain3>=0.9.11
+
+# LLM classifier (optional — for threat triage)
+# anthropic>=0.20.0

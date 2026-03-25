@@ -1,0 +1,17 @@
+method,dataset,pr_auc,f1,notes
+"DAGMM (Zong et al., 2018)",KDDCUP99,0.93*,0.94,Gaussian mixture + AE; single modality
+"Deep SVDD (Ruff et al., 2018)",MNIST/CIFAR,—,—,Hypersphere learning; basis for DeepSAD
+"DeepSAD (Ruff et al., 2020)",MNIST/CIFAR,—,—,Semi-supervised; our DeepSAD fine-tuning is based on this
+"USAD (Audibert et al., 2020)",SMD/SWaT/WADI,—,0.81–0.98,Adversarial dual-decoder; our USAD baseline
+"OmniAnomaly (Su et al., 2019)",SMD/SMAP/MSL,—,0.83–0.89,VAE + normalizing flow; time series
+"Anomaly Transformer (Xu et al., 2022)",SMD/SWaT/MSL,—,0.85–0.95,Association discrepancy; attention-based
+"GDN (Deng & Hooi, 2021)",SWaT/WADI,—,0.83–0.98,Graph-based; sensor dependencies
+"Falco (Sysdig, rules)",Our K8s cluster,0.003,0.00,Rule-based; zero recall on all scenarios
+IsolationForest,Our K8s cluster,0.470,0.560,Tree-based baseline
+OCSVM,Our K8s cluster,0.718,0.769,Kernel-based baseline
+Early Fusion AE (ours),Our K8s cluster,0.814,0.839,"Concat fusion, Huber loss"
+USAD (ours),Our K8s cluster,0.770,0.784,Adversarial dual-decoder
+Attention-MFA (ours),Our K8s cluster,0.764,0.797,"Self-attention fusion, MAX-NORM"
+DeepSAD composite (ours),Our K8s cluster,0.797,0.786,Semi-supervised + Mahalanobis
+TMFA-GRU (ours),Our K8s cluster,0.813,0.848,GRU temporal encoders
+Temporal Prediction AE (ours),Our K8s cluster,0.870,0.852,Attention + prediction head; BEST

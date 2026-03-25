@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "anomaly-detector.fullname" . }}-config
+  labels:
+    {{- include "anomaly-detector.labels" . | nindent 4 }}
+data:
+  MODEL_PATH: {{ .Values.config.modelPath | quote }}
+  SCALER_PATH: {{ .Values.config.scalerPath | quote }}
+  THRESHOLD: {{ .Values.config.threshold | quote }}
+  WINDOW_MINUTES: {{ .Values.config.windowMinutes | quote }}
+  BATCH_SIZE: {{ .Values.config.batchSize | quote }}
+  LOG_LEVEL: {{ .Values.config.logLevel | quote }}

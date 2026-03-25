@@ -1,0 +1,448 @@
+
+======================================================================
+PHASE 1: Base features (61)
+======================================================================
+Loaded 168407 rows
+  Attack split: 84 train, 84 test
+Train: 117851 | Val: 25235 | Test: 25321 (attacks: 84)
+  Gaussian noise augmentation: 117767 normal -> +235534 copies (sigma ~ U(0.05, 0.25), n_copies=2)
+  Saved scaler: E:\ITMO\���MIDASyzer\models\saved\scaler.joblib
+
+============================================================
+Training attn_ae_base
+============================================================
+AttentionFusionAutoencoder(
+  enc_audit:   24->[64,32]->10
+  enc_logs:    6->[16,8]->3
+  enc_metrics: 31->[64,32]->18
+  enc_network: 14->[32,16]->8
+  attention:   d=18, heads=2
+  fusion:      4*18 -> 39
+  params:      34,203
+  loss:        Huber(delta=1.0)
+)
+  Epoch   1: train=0.203882  val=0.031829
+  Epoch  10: train=0.052980  val=0.007210
+  Epoch  20: train=0.047361  val=0.005304
+  Epoch  30: train=0.045097  val=0.003523
+  Epoch  40: train=0.043706  val=0.003639
+  Epoch  50: train=0.042727  val=0.002776
+  Epoch  60: train=0.042031  val=0.002631
+  Epoch  70: train=0.041319  val=0.002082
+  Epoch  80: train=0.041168  val=0.002084
+  Training time: 1164.8s
+  Saved: E:\ITMO\���MIDASyzer\models\saved\attn_ae_base.pt
+
+  Calibrating per-modality thresholds...
+  Calibrated thresholds (p95): audit=0.000552  logs=0.002098  metrics=0.002770  network=0.000657
+  Re-saved with thresholds: E:\ITMO\���MIDASyzer\models\saved\attn_ae_base.pt
+  Attention-MFA (base, sum)       PR-AUC=0.7794  F1=0.7950  P=0.8312  R=0.7619  Rec@FPR1%=0.8333
+  Attention-MFA (base, MAX-NORM)  PR-AUC=0.7535  F1=0.7702  P=0.8052  R=0.7381  Rec@FPR1%=0.8095
+  Ensemble calibrated_max (base)  PR-AUC=0.7534  F1=0.7722  P=0.8243  R=0.7262  Rec@FPR1%=0.8095
+
+======================================================================
+PHASE 1b: DeepSAD Semi-Supervised Fine-Tuning (base)
+======================================================================
+  Computing normal centroid...
+  Normal centroid computed: dim=39, N=25235, cov_cond=46671.8
+  Attack samples for fine-tuning: 84 (excluded 84 test attacks)
+  Augmenting attack samples: 84 -> 200 (SMOTE)
+  Fine-tuning set: 252 normal + 200 attack = 452
+  Frozen encoder modules: ['enc_audit', 'enc_logs', 'enc_metrics', 'enc_network']
+
+  DeepSAD fine-tuning: 10 epochs, lr=5e-05, lambda=0.01, margin=2.0
+    Epoch   1: total=1.010012  recon=0.003914  margin=100.609806
+    Epoch   3: total=1.003997  recon=0.005175  margin=99.882217
+    Epoch   6: total=0.968529  recon=0.004054  margin=96.447559
+    Epoch   9: total=0.946335  recon=0.003996  margin=94.233932
+  DeepSAD fine-tuning complete. Best loss: 0.940859
+  Re-calibrating thresholds after fine-tuning...
+  Calibrated thresholds (p95): audit=0.000798  logs=0.005033  metrics=0.006375  network=0.001009
+  Saved fine-tuned model: E:\ITMO\���MIDASyzer\models\saved\attn_ae_deepsad.pt
+  DeepSAD (base, sum)             PR-AUC=0.7724  F1=0.7950  P=0.8312  R=0.7619  Rec@FPR1%=0.8214
+  DeepSAD (base, MAX-NORM)        PR-AUC=0.7491  F1=0.7722  P=0.8243  R=0.7262  Rec@FPR1%=0.8095
+  Computing composite scores (recon + Mahalanobis)...
+  DeepSAD composite a=0.7         PR-AUC=0.8699  F1=0.8212  P=0.9254  R=0.7381  Rec@FPR1%=0.9405
+  DeepSAD composite a=0.8         PR-AUC=0.8672  F1=0.8148  P=0.8462  R=0.7857  Rec@FPR1%=0.9405
+  DeepSAD composite a=0.9         PR-AUC=0.8540  F1=0.7952  P=0.8049  R=0.7857  Rec@FPR1%=0.9405
+  Ensemble max_norm (base)        PR-AUC=0.7535  F1=0.7702  P=0.8052  R=0.7381  Rec@FPR1%=0.8095
+
+============================================================
+Training usad_base
+============================================================
+USAD(
+  input_dim:  75
+  latent_dim: 16
+  params:     17,510
+  encoder:    75 -> ... -> 16
+  decoder1:   16 -> ... -> 75 (reconstruction)
+  decoder2:   16 -> ... -> 75 (adversarial)
+)
+  Epoch   1: train=0.146518  val=0.032497
+  Epoch  10: train=0.041268  val=0.016135
+  Epoch  20: train=0.031084  val=0.009663
+  Epoch  30: train=0.027852  val=0.007238
+  Epoch  40: train=0.025799  val=0.005937
+  Epoch  50: train=0.024790  val=0.005515
+  Epoch  60: train=0.024065  val=0.005172
+  Epoch  70: train=0.023578  val=0.005023
+  Early stopping at epoch 70
+  Training time: 387.9s
+  Saved: E:\ITMO\���MIDASyzer\models\saved\usad_base.pt
+  USAD (base)                     PR-AUC=0.7679  F1=0.8535  P=0.9178  R=0.7976  Rec@FPR1%=0.8333
+
+======================================================================
+PHASE 1c: Early Fusion Baseline (concatenated input, no modality split)
+======================================================================
+
+============================================================
+Training early_fusion_base
+============================================================
+EarlyFusionAutoencoder(
+  input:   75
+  encoder: 75->128->64->32
+  decoder: 32->64->128->75
+  params:  40,555
+  loss:    Huber(delta=1.0)
+)
+  Epoch   1: train=0.038357  val=0.007055
+  Epoch  10: train=0.012080  val=0.001581
+  Epoch  20: train=0.010761  val=0.000913
+  Epoch  30: train=0.010274  val=0.000899
+  Epoch  40: train=0.009932  val=0.000731
+  Epoch  50: train=0.009743  val=0.000581
+  Epoch  60: train=0.009563  val=0.000499
+  Epoch  70: train=0.009458  val=0.000460
+  Epoch  80: train=0.009411  val=0.000441
+  Training time: 385.7s
+  Saved: E:\ITMO\���MIDASyzer\models\saved\early_fusion_base.pt
+  Early Fusion AE (base)          PR-AUC=0.8111  F1=0.8258  P=0.9014  R=0.7619  Rec@FPR1%=0.8571
+
+======================================================================
+PHASE 1d: L1->L2 Two-Stage Cascade
+======================================================================
+  Training L1: IsolationForest...
+  IsolationForest (standalone)    PR-AUC=0.5500  F1=0.6618  P=0.8654  R=0.5357  Rec@FPR1%=0.6310
+  L1(IF)->L2(AttnAE) k=5.0%       PR-AUC=0.6895  F1=0.7613  P=0.8310  R=0.7024  Rec@FPR1%=0.7143
+  L1(IF)->L2(AttnAE) k=10.0%      PR-AUC=0.7013  F1=0.7547  P=0.8000  R=0.7143  Rec@FPR1%=0.7381
+  L1(IF)->L2(AttnAE) k=15.0%      PR-AUC=0.7220  F1=0.7625  P=0.8026  R=0.7262  Rec@FPR1%=0.7738
+  Training L1: OneClassSVM...
+  OCSVM (standalone)              PR-AUC=0.7180  F1=0.7692  P=0.9322  R=0.6548  Rec@FPR1%=0.7738
+  L1(OCSVM)->L2(AttnAE) k=10%     PR-AUC=0.7428  F1=0.7625  P=0.8026  R=0.7262  Rec@FPR1%=0.8095
+
+  Cascade summary:
+    IF candidates:    2532/25321
+    OCSVM candidates: 2532/25321
+
+======================================================================
+PHASE 2: Extended features (97 with rolling/delta)
+======================================================================
+Loaded 168407 rows
+Adding rolling/delta features (legacy)...
+  Attack split: 84 train, 84 test
+  Split scaling: StandardScaler(0:75) + QuantileTransformer(75:111)
+Train: 117851 | Val: 25235 | Test: 25321 (attacks: 84)
+  Gaussian noise augmentation: 117767 normal -> +235534 copies (sigma ~ U(0.05, 0.25), n_copies=2)
+  Saved extended scaler
+
+============================================================
+Training attn_ae_ext
+============================================================
+AttentionFusionAutoencoder(
+  enc_audit:   39->[64,32]->14
+  enc_logs:    9->[16,8]->4
+  enc_metrics: 40->[64,32]->22
+  enc_network: 23->[32,16]->12
+  attention:   d=22, heads=2
+  fusion:      4*22 -> 52
+  params:      46,531
+  loss:        Huber(delta=1.0)
+)
+  Epoch   1: train=1.463259  val=1.706267
+  Epoch  10: train=0.199064  val=1.457625
+  Epoch  20: train=0.154099  val=1.461701
+  Epoch  30: train=0.133973  val=1.428213
+  Epoch  40: train=0.122472  val=1.414337
+  Epoch  50: train=0.116220  val=1.446304
+  Early stopping at epoch 58
+  Training time: 1051.5s
+  Saved: E:\ITMO\���MIDASyzer\models\saved\attn_ae_ext.pt
+  Attention-MFA (extended)        PR-AUC=0.0293  F1=0.0923  P=0.1304  R=0.0714  Rec@FPR1%=0.1190
+  Ensemble max_norm (ext)         PR-AUC=0.3792  F1=0.5442  P=0.6349  R=0.4762  Rec@FPR1%=0.6548
+
+============================================================
+Training usad_ext
+============================================================
+USAD(
+  input_dim:  111
+  latent_dim: 16
+  params:     22,766
+  encoder:    111 -> ... -> 16
+  decoder1:   16 -> ... -> 111 (reconstruction)
+  decoder2:   16 -> ... -> 111 (adversarial)
+)
+  Epoch   1: train=0.684729  val=1.049011
+  Epoch  10: train=0.147736  val=1.125800
+  Early stopping at epoch 13
+  Training time: 72.8s
+  Saved: E:\ITMO\���MIDASyzer\models\saved\usad_ext.pt
+  USAD (extended)                 PR-AUC=0.1899  F1=0.3077  P=0.5455  R=0.2143  Rec@FPR1%=0.3095
+
+======================================================================
+PHASE 3: MFA v2 ensemble evaluation (best existing model)
+======================================================================
+  Error loading MFA v2: Error(s) in loading state_dict for MultimodalFusionAutoencoderV2:
+	size mismatch for enc_audit.0.weight: copying a param with shape torch.Size([64, 18]) from checkpoint, the shape in current model is torch.Size([64, 24]).
+	size mismatch for enc_audit.6.weight: copying a param with shape torch.Size([8, 32]) from checkpoint, the shape in current model is torch.Size([10, 32]).
+	size mismatch for enc_audit.6.bias: copying a param with shape torch.Size([8]) from checkpoint, the shape in current model is torch.Size([10]).
+	size mismatch for enc_logs.0.weight: copying a param with shape torch.Size([16, 8]) from checkpoint, the shape in current model is torch.Size([16, 6]).
+	size mismatch for enc_logs.6.weight: copying a param with shape torch.Size([4, 8]) from checkpoint, the shape in current model is torch.Size([3, 8]).
+	size mismatch for enc_logs.6.bias: copying a param with shape torch.Size([4]) from checkpoint, the shape in current model is torch.Size([3]).
+	size mismatch for enc_metrics.0.weight: copying a param with shape torch.Size([64, 22]) from checkpoint, the shape in current model is torch.Size([64, 31]).
+	size mismatch for enc_metrics.6.weight: copying a param with shape torch.Size([16, 32]) from checkpoint, the shape in current model is torch.Size([18, 32]).
+	size mismatch for enc_metrics.6.bias: copying a param with shape torch.Size([16]) from checkpoint, the shape in current model is torch.Size([18]).
+	size mismatch for enc_network.0.weight: copying a param with shape torch.Size([32, 13]) from checkpoint, the shape in current model is torch.Size([32, 14]).
+	size mismatch for fusion_mlp.0.weight: copying a param with shape torch.Size([64, 36]) from checkpoint, the shape in current model is torch.Size([64, 39]).
+	size mismatch for fusion_mlp.3.weight: copying a param with shape torch.Size([36, 64]) from checkpoint, the shape in current model is torch.Size([39, 64]).
+	size mismatch for fusion_mlp.3.bias: copying a param with shape torch.Size([36]) from checkpoint, the shape in current model is torch.Size([39]).
+	size mismatch for dec_audit.0.weight: copying a param with shape torch.Size([32, 36]) from checkpoint, the shape in current model is torch.Size([32, 39]).
+	size mismatch for dec_audit.4.weight: copying a param with shape torch.Size([18, 64]) from checkpoint, the shape in current model is torch.Size([24, 64]).
+	size mismatch for dec_audit.4.bias: copying a param with shape torch.Size([18]) from checkpoint, the shape in current model is torch.Size([24]).
+	size mismatch for dec_logs.0.weight: copying a param with shape torch.Size([8, 36]) from checkpoint, the shape in current model is torch.Size([8, 39]).
+	size mismatch for dec_logs.4.weight: copying a param with shape torch.Size([8, 16]) from checkpoint, the shape in current model is torch.Size([6, 16]).
+	size mismatch for dec_logs.4.bias: copying a param with shape torch.Size([8]) from checkpoint, the shape in current model is torch.Size([6]).
+	size mismatch for dec_metrics.0.weight: copying a param with shape torch.Size([32, 36]) from checkpoint, the shape in current model is torch.Size([32, 39]).
+	size mismatch for dec_metrics.4.weight: copying a param with shape torch.Size([22, 64]) from checkpoint, the shape in current model is torch.Size([31, 64]).
+	size mismatch for dec_metrics.4.bias: copying a param with shape torch.Size([22]) from checkpoint, the shape in current model is torch.Size([31]).
+	size mismatch for dec_network.0.weight: copying a param with shape torch.Size([16, 36]) from checkpoint, the shape in current model is torch.Size([16, 39]).
+	size mismatch for dec_network.4.weight: copying a param with shape torch.Size([13, 32]) from checkpoint, the shape in current model is torch.Size([14, 32]).
+	size mismatch for dec_network.4.bias: copying a param with shape torch.Size([13]) from checkpoint, the shape in current model is torch.Size([14]).
+
+======================================================================
+PHASE 4: Wide Features (71 base + temporal selection)
+======================================================================
+Loaded 168407 rows
+Adding wide temporal features (all 71 base x 11 suffixes)...
+  Generated 900 total feature columns
+Running feature selection (top 80)...
+  Full ranking saved: E:\ITMO\���MIDASyzer\models\saved\feature_ranking_wide.csv
+  Selected: 75 base + 80 temporal = 155
+  Modality dims: n=(65, 7, 69, 14), z=(26, 4, 28, 6)
+    audit: +41 temporal (feat_pod_create_rate_rmean12, feat_failed_requests_count_rmax5, feat_failed_ratio_rstd5...)
+    logs: +1 temporal (feat_total_log_lines_rmax5)
+    metrics: +38 temporal (feat_pods_total_rmean12, feat_pods_running_rmean12, feat_pods_running_range5...)
+    network: +0 temporal ()
+  Attack split: 84 train, 84 test
+  Split scaling: StandardScaler(0:75) + QuantileTransformer(75:155)
+Train: 117851 | Val: 25235 | Test: 25321 (attacks: 84)
+  Gaussian noise augmentation: 117767 normal -> +235534 copies (sigma ~ U(0.05, 0.25), n_copies=2)
+  Saved wide scaler + feature list (155 features)
+
+============================================================
+Training attn_ae_wide
+============================================================
+AttentionFusionAutoencoder(
+  enc_audit:   65->[64,32]->26
+  enc_logs:    7->[16,8]->4
+  enc_metrics: 69->[64,32]->28
+  enc_network: 14->[32,16]->6
+  attention:   d=28, heads=2
+  fusion:      4*28 -> 64
+  params:      64,435
+  loss:        Huber(delta=1.0)
+)
+  Epoch   1: train=1.223136  val=1.240013
+  Epoch  10: train=0.117604  val=1.124187
+  Epoch  20: train=0.087742  val=0.853186
+  Epoch  30: train=0.082448  val=0.870547
+  Epoch  40: train=0.077618  val=0.806032
+  Epoch  50: train=0.070588  val=0.759925
+  Epoch  60: train=0.068183  val=0.858268
+  Epoch  70: train=0.066661  val=0.861626
+  Early stopping at epoch 70
+  Training time: 8153.4s
+  Saved: E:\ITMO\���MIDASyzer\models\saved\attn_ae_wide.pt
+  Calibrated thresholds (p95): audit=0.509646  logs=0.649456  metrics=1.062483  network=0.589143
+  Saved with thresholds: E:\ITMO\���MIDASyzer\models\saved\attn_ae_wide.pt
+  Attention-MFA (wide, MAX-NORM)  PR-AUC=0.3751  F1=0.3720  P=0.2404  R=0.8214  Rec@FPR1%=0.8214
+  Normal centroid computed: dim=64, N=25235, cov_cond=2255966.2
+  Frozen encoder modules: ['enc_audit', 'enc_logs', 'enc_metrics', 'enc_network']
+
+  DeepSAD fine-tuning: 10 epochs, lr=5e-05, lambda=0.01, margin=2.0
+    Epoch   1: total=11.213184  recon=0.361486  margin=1085.169861
+    Epoch   3: total=10.864789  recon=0.368833  margin=1049.595581
+    Epoch   6: total=10.312926  recon=0.371434  margin=994.149200
+    Epoch   9: total=9.781595  recon=0.365024  margin=941.657135
+  DeepSAD fine-tuning complete. Best loss: 9.630404
+  Calibrated thresholds (p95): audit=0.505078  logs=0.638833  metrics=1.027656  network=0.564309
+  DeepSAD (wide, MAX-NORM)        PR-AUC=0.3727  F1=0.3622  P=0.2323  R=0.8214  Rec@FPR1%=0.8214
+  DeepSAD composite (wide, a=0.8)  PR-AUC=0.3666  F1=0.3739  P=0.2454  R=0.7857  Rec@FPR1%=0.8214
+
+======================================================================
+PHASE 5: Temporal Prediction (next-step latent forecasting)
+======================================================================
+  Building sequence pairs from scaled data...
+  Temporal noise augmentation: 117727 normal pairs -> +235454 noisy pairs (sigma ~ U(0.05, 0.25), copies=2)
+  Sequence pairs: train=353265, val=25196, test=25282
+  Epoch   1/50  train=0.068923  val=0.009194  recon=0.050488  pred=0.142666
+  Epoch   2/50  train=0.045214  val=0.006358  recon=0.046935  pred=0.038329
+  Epoch   3/50  train=0.042031  val=0.005239  recon=0.045864  pred=0.026698
+  Epoch   4/50  train=0.040421  val=0.004881  recon=0.045300  pred=0.020907
+  Epoch   5/50  train=0.039458  val=0.004313  recon=0.044974  pred=0.017393
+  Epoch   6/50  train=0.038715  val=0.003929  recon=0.044646  pred=0.014989
+  Epoch   7/50  train=0.038178  val=0.003913  recon=0.044411  pred=0.013246
+  Epoch   8/50  train=0.037783  val=0.003688  recon=0.044241  pred=0.011950
+  Epoch   9/50  train=0.037363  val=0.003529  recon=0.043983  pred=0.010884
+  Epoch  10/50  train=0.037152  val=0.003450  recon=0.043919  pred=0.010083
+  Epoch  11/50  train=0.036902  val=0.003347  recon=0.043782  pred=0.009382
+  Epoch  12/50  train=0.036698  val=0.003302  recon=0.043670  pred=0.008813
+  Epoch  13/50  train=0.036555  val=0.003233  recon=0.043618  pred=0.008302
+  Epoch  14/50  train=0.036371  val=0.003376  recon=0.043482  pred=0.007928
+  Epoch  15/50  train=0.036133  val=0.003167  recon=0.043293  pred=0.007491
+  Epoch  16/50  train=0.035987  val=0.003119  recon=0.043199  pred=0.007142
+  Epoch  17/50  train=0.035933  val=0.002688  recon=0.043209  pred=0.006831
+  Epoch  18/50  train=0.035730  val=0.002867  recon=0.043022  pred=0.006561
+  Epoch  19/50  train=0.035622  val=0.002812  recon=0.042949  pred=0.006311
+  Epoch  20/50  train=0.035470  val=0.002628  recon=0.042820  pred=0.006070
+  Epoch  21/50  train=0.035395  val=0.002721  recon=0.042775  pred=0.005876
+  Epoch  22/50  train=0.035370  val=0.002967  recon=0.042787  pred=0.005700
+  Epoch  23/50  train=0.035288  val=0.002739  recon=0.042731  pred=0.005516
+  Epoch  24/50  train=0.035186  val=0.002547  recon=0.042647  pred=0.005341
+  Epoch  25/50  train=0.035145  val=0.002911  recon=0.042628  pred=0.005212
+  Epoch  26/50  train=0.035082  val=0.002701  recon=0.042585  pred=0.005068
+  Epoch  27/50  train=0.034990  val=0.002524  recon=0.042507  pred=0.004922
+  Epoch  28/50  train=0.034949  val=0.002791  recon=0.042486  pred=0.004800
+  Epoch  29/50  train=0.034857  val=0.002733  recon=0.042394  pred=0.004706
+  Epoch  30/50  train=0.034835  val=0.002435  recon=0.042396  pred=0.004591
+  Epoch  31/50  train=0.034794  val=0.002464  recon=0.042370  pred=0.004490
+  Epoch  32/50  train=0.034709  val=0.002682  recon=0.042285  pred=0.004403
+  Epoch  33/50  train=0.034624  val=0.002466  recon=0.042206  pred=0.004300
+  Epoch  34/50  train=0.034566  val=0.002443  recon=0.042153  pred=0.004218
+  Epoch  35/50  train=0.034504  val=0.002563  recon=0.042097  pred=0.004130
+  Epoch  36/50  train=0.034519  val=0.002530  recon=0.042131  pred=0.004070
+  Epoch  37/50  train=0.034395  val=0.002383  recon=0.041995  pred=0.003994
+  Epoch  38/50  train=0.034408  val=0.002453  recon=0.042028  pred=0.003925
+  Epoch  39/50  train=0.034316  val=0.002521  recon=0.041932  pred=0.003854
+  Epoch  40/50  train=0.034250  val=0.002605  recon=0.041865  pred=0.003790
+  Epoch  41/50  train=0.034266  val=0.002316  recon=0.041899  pred=0.003731
+  Epoch  42/50  train=0.034157  val=0.002549  recon=0.041782  pred=0.003659
+  Epoch  43/50  train=0.034177  val=0.002351  recon=0.041817  pred=0.003617
+  Epoch  44/50  train=0.034129  val=0.002363  recon=0.041773  pred=0.003555
+  Epoch  45/50  train=0.034065  val=0.002384  recon=0.041705  pred=0.003506
+  Epoch  46/50  train=0.033988  val=0.002322  recon=0.041618  pred=0.003472
+  Epoch  47/50  train=0.033934  val=0.002594  recon=0.041564  pred=0.003414
+  Epoch  48/50  train=0.033887  val=0.002271  recon=0.041516  pred=0.003372
+  Epoch  49/50  train=0.033819  val=0.002267  recon=0.041442  pred=0.003325
+  Epoch  50/50  train=0.033790  val=0.003066  recon=0.041416  pred=0.003287
+  Saved: E:\ITMO\���MIDASyzer\models\saved\temporal_prediction.pt
+  Temporal Prediction             PR-AUC=0.8732  F1=0.8343  P=0.8022  R=0.8690  Rec@FPR1%=0.9405
+  Saved temporal scores: (25282,), labels: (25282,)
+
+======================================================================
+PHASE 5b: TMFA with GRU (ablation: LSTM vs GRU)
+======================================================================
+  GRU params:  39,537
+  LSTM params: 43,225
+
+  Training TMFA-LSTM...
+    Epoch 10: train=0.037396  val=0.016645
+    Epoch 20: train=0.025630  val=0.012239
+    Epoch 30: train=0.020091  val=0.009686
+    Epoch 40: train=0.017131  val=0.008053
+    Epoch 50: train=0.015985  val=0.007773
+    Epoch 60: train=0.015614  val=0.007795
+  TMFA-LSTM                       PR-AUC=0.7755  F1=0.8163  P=0.9524  R=0.7143  Rec@FPR1%=0.8095
+
+  Training TMFA-GRU...
+    Epoch 10: train=0.037857  val=0.016454
+    Epoch 20: train=0.025241  val=0.015706
+    Epoch 30: train=0.020592  val=0.011364
+    Epoch 40: train=0.018268  val=0.009996
+    Early stopping at epoch 48
+  TMFA-GRU                        PR-AUC=0.7700  F1=0.7901  P=0.8205  R=0.7619  Rec@FPR1%=0.8214
+
+======================================================================
+PHASE 6: Falco Standalone Evaluation
+======================================================================
+
+============================================================
+  Falco (all) � Standalone Evaluation
+============================================================
+  Feature:    feat_falco_alerts
+  Samples:    25321 (attack: 84)
+  Triggered:  647 windows
+  TP: 0  FP: 647
+
+  PR-AUC:     0.0033
+  ROC-AUC:    0.4872
+  Precision:  0.0000
+  Recall:     0.0000
+  F1:         0.0000
+
+  Per-scenario recall:
+    s10_exfiltration     0.00  (0/6)  
+    s11_brute_force      0.00  (0/12)  
+    s1_cryptominer       0.00  (0/14)  
+    s2_secrets_enum      0.00  (0/8)  
+    s3_privileged_pod    0.00  (0/10)  
+    s4_network_scan      0.00  (0/10)  
+    s5_exec_storm        0.00  (0/6)  
+    s6_lateral_move      0.00  (0/3)  
+    s8_http_error_storm  0.00  (0/13)  
+    s9_rbac_escalation   0.00  (0/2)  
+  Saved: E:\ITMO\���MIDASyzer\models\saved\falco_evaluation.json
+
+======================================================================
+FINAL RESULTS (all models)
+======================================================================
+                          model   pr_auc  roc_auc  thr_f1opt   f1_opt    p_opt    r_opt  rec_fpr1  thr_fpr1
+      Attention-MFA (base, sum) 0.779423 0.938559   0.196910 0.795031 0.831169 0.761905  0.833333  0.017297
+ Attention-MFA (base, MAX-NORM) 0.753468 0.943732 141.203995 0.770186 0.805195 0.738095  0.809524 14.270883
+ Ensemble calibrated_max (base) 0.753438 0.945101 162.459822 0.772152 0.824324 0.726190  0.809524 13.743565
+            DeepSAD (base, sum) 0.772444 0.923798   0.198240 0.795031 0.831169 0.761905  0.821429  0.022572
+       DeepSAD (base, MAX-NORM) 0.749136 0.938548 112.780563 0.772152 0.824324 0.726190  0.809524 10.166753
+        DeepSAD composite a=0.7 0.869926 0.997821   0.084501 0.821192 0.925373 0.738095  0.940476  0.037018
+        DeepSAD composite a=0.8 0.867223 0.997782   0.057929 0.814815 0.846154 0.785714  0.940476  0.025855
+        DeepSAD composite a=0.9 0.854011 0.997554   0.033812 0.795181 0.804878 0.785714  0.940476  0.013971
+       Ensemble max_norm (base) 0.753468 0.943732 141.204005 0.770186 0.805195 0.738095  0.809524 14.270883
+                    USAD (base) 0.767910 0.994174   0.254385 0.853503 0.917808 0.797619  0.833333  0.054930
+         Early Fusion AE (base) 0.811135 0.973576   0.050317 0.825806 0.901408 0.761905  0.857143  0.003912
+   IsolationForest (standalone) 0.550019 0.923562  -0.020511 0.661765 0.865385 0.535714  0.630952 -0.059102
+      L1(IF)->L2(AttnAE) k=5.0% 0.689498 0.850236 162.459839 0.761290 0.830986 0.702381  0.714286  4.060052
+     L1(IF)->L2(AttnAE) k=10.0% 0.701314 0.856124 141.203903 0.754717 0.800000 0.714286  0.738095  5.281793
+     L1(IF)->L2(AttnAE) k=15.0% 0.722005 0.876520 141.203903 0.762500 0.802632 0.726190  0.773810  9.236506
+             OCSVM (standalone) 0.718024 0.935367  18.178995 0.769231 0.932203 0.654762  0.773810  2.944302
+    L1(OCSVM)->L2(AttnAE) k=10% 0.742801 0.905962 141.203903 0.762500 0.802632 0.726190  0.809524  6.106808
+       Attention-MFA (extended) 0.029338 0.726539   3.174235 0.092308 0.130435 0.071429  0.119048  3.014403
+        Ensemble max_norm (ext) 0.379210 0.942407   3.897714 0.544218 0.634921 0.476190  0.654762  2.573531
+                USAD (extended) 0.189873 0.770182   6.421977 0.307692 0.545455 0.214286  0.309524  5.166534
+ Attention-MFA (wide, MAX-NORM) 0.375081 0.991141   1.486145 0.371968 0.240418 0.821429  0.821429  1.310587
+       DeepSAD (wide, MAX-NORM) 0.372713 0.989932   1.523342 0.362205 0.232323 0.821429  0.821429  1.377546
+DeepSAD composite (wide, a=0.8) 0.366638 0.963541   0.288327 0.373938 0.245353 0.785714  0.821429  0.260382
+            Temporal Prediction 0.873235 0.997368   0.141188 0.834286 0.802198 0.869048  0.940476  0.020763
+                      TMFA-LSTM 0.775518 0.989161   0.367746 0.816327 0.952381 0.714286  0.809524  0.048182
+                       TMFA-GRU 0.770002 0.967460   0.283814 0.790123 0.820513 0.761905  0.821429  0.048137
+        Falco (standalone, all) 0.003317 0.487182   0.500000 0.000000 0.000000 0.000000  0.000000  0.500000
+   Falco (standalone, critical) 0.003317 0.497464   0.500000 0.000000 0.000000 0.000000  0.000000  0.500000
+
+Saved: E:\ITMO\���MIDASyzer\models\saved\evaluation_summary_v3.csv
+
+--- Previous results ---
+                         model   pr_auc   f1_opt  rec_fpr1
+     Attention-MFA (base, sum) 0.695250 0.651952  0.646796
+Attention-MFA (base, MAX-NORM) 0.716664 0.707756  0.777943
+Ensemble calibrated_max (base) 0.709304 0.709016  0.777943
+           DeepSAD (base, sum) 0.684473 0.637437  0.645306
+      DeepSAD (base, MAX-NORM) 0.721064 0.700346  0.771982
+       DeepSAD composite a=0.7 0.724022 0.677048  0.721311
+       DeepSAD composite a=0.8 0.727651 0.694102  0.755589
+       DeepSAD composite a=0.9 0.729785 0.700611  0.770492
+      Ensemble max_norm (base) 0.708699 0.707756  0.776453
+                   USAD (base) 0.724303 0.662037  0.669151
+      Attention-MFA (extended) 0.203903 0.265403  0.174367
+       Ensemble max_norm (ext) 0.678716 0.687752  0.682563
+               USAD (extended) 0.136195 0.148760  0.084948
+             MFA v2 (existing) 0.765265 0.744435  0.766021
+    MFA v2 + Ensemble max_norm 0.693864 0.714499  0.757079
+
+Done!

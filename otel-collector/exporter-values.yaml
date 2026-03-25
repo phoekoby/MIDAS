@@ -1,0 +1,458 @@
+image:
+  repository: "ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib"
+  tag: "0.128.0"
+#command:
+#  name: "otelcol"
+
+nameOverride: ""
+fullnameOverride: ""
+
+podSecurityContext: {}
+
+securityContext:
+  runAsUser: 0
+  runAsGroup: 0
+  privileged: false
+
+mode: "daemonset"
+extraVolumeMounts:
+  - name: ciliumnetflowlogs
+    mountPath: /var/run/cilium
+    readOnly: true
+  - name: audit-log
+    mountPath: /var/log/kubernetes
+    readOnly: true
+
+extraVolumes:
+  - name: ciliumnetflowlogs
+    hostPath:
+      path: /var/run/cilium
+  - name: audit-log
+    hostPath:
+      path: /var/log/kubernetes
+presets:
+  logsCollection:
+    enabled: true
+    includeCollectorLogs: true
+    storeCheckpoints: false
+    maxRecombineLogSize: 102400
+  hostMetrics:
+    enabled: true
+  kubernetesAttributes:
+    enabled: true
+    extractAllPodLabels: false
+    extractAllPodAnnotations: false
+  kubeletMetrics:
+    enabled: true
+  kubernetesEvents:
+    enabled: true
+  clusterMetrics:
+    enabled: false
+config:
+  exporters:
+    debug: {}
+    otlp/signoz:
+      endpoint: signoz-otel-collector.signoz.svc.cluster.local:4317
+      tls:
+        insecure: true
+      compression: none
+    kafka/autoecommerce_logs:
+      brokers: [ "kafka.kafka.svc.cluster.local:9092" ]
+      topic: ae-logs
+      encoding: otlp_json
+    kafka/cluster_logs:
+      brokers: [ "kafka.kafka.svc.cluster.local:9092" ]
+      topic: cluster-logs
+      encoding: otlp_json
+    kafka/traces:
+      brokers: [ "kafka.kafka.svc.cluster.local:9092" ]
+      topic: ae-traces
+      encoding: otlp_json
+#    kafka/net_flows:
+#      brokers: [ "kafka.kafka.svc.cluster.local:9092" ]
+#      topic: ae-traces
+#      encoding: otlp_json
+    kafka/metrics:
+      brokers: [ "kafka.kafka.svc.cluster.local:9092" ]
+      topic: ae-metrics
+      encoding: otlp_json
+    clickhouse:
+      endpoint: tcp://clickstack-clickhouse.ae-monitoring.svc.cluster.local:9000
+      database: default
+#      cluster_name: default
+      ttl: 24h
+      logs_table_name: ae_logs
+      metrics_table_name: ae_metrics
+      traces_table_name: ae_traces
+      username: "otelcollector"
+      password: "${CLICKHOUSE_PASSWORD}"  # Set via env or Kubernetes secret
+    clickhouse/autoecommerce_logs:
+      endpoint: tcp://clickstack-clickhouse.ae-monitoring.svc.cluster.local:9000
+      database: default
+#      cluster_name: default
+      ttl: 24h
+      logs_table_name: otel_app_logs
+      username: "otelcollector"
+      password: "${CLICKHOUSE_PASSWORD}"  # Set via env or Kubernetes secret
+    clickhouse/cluster_logs:
+      endpoint: tcp://clickstack-clickhouse.ae-monitoring.svc.cluster.local:9000
+      database: default
+#      cluster_name: default
+      ttl: 24h
+      logs_table_name: otel_cluster_logs
+      username: "otelcollector"
+      password: "${CLICKHOUSE_PASSWORD}"  # Set via env or Kubernetes secret
+    clickhouse/metrics:
+      endpoint: tcp://clickstack-clickhouse.ae-monitoring.svc.cluster.local:9000
+      database: default
+#      cluster_name: default
+      ttl: 24h
+      username: "otelcollector"
+      password: "${CLICKHOUSE_PASSWORD}"  # Set via env or Kubernetes secret
+      metrics_tables:
+        gauge:
+          name: "otel_metrics_gauge"
+        sum:
+          name: "otel_metrics_sum"
+        summary:
+          name: "otel_metrics_summary"
+        histogram:
+          name: "otel_metrics_histogram"
+        exponential_histogram:
+          name: "otel_metrics_exp_histogram"
+    clickhouse/traces:
+      endpoint: tcp://clickstack-clickhouse.ae-monitoring.svc.cluster.local:9000
+      database: default
+#      cluster_name: default
+      ttl: 24h
+      traces_table_name: otel_traces
+      username: "otelcollector"
+      password: "${CLICKHOUSE_PASSWORD}"  # Set via env or Kubernetes secret
+    clickhouse/netflow:
+      endpoint: tcp://clickstack-clickhouse.ae-monitoring.svc.cluster.local:9000
+      database: default
+#      cluster_name: default
+      ttl: 1h
+      logs_table_name: cilium_netflow_raw
+      username: "otelcollector"
+      password: "${CLICKHOUSE_PASSWORD}"  # Set via env or Kubernetes secret
+    clickhouse/auditlog:
+      endpoint: tcp://clickstack-clickhouse.ae-monitoring.svc.cluster.local:9000
+      database: default
+      ttl: 72h
+      logs_table_name: k8s_audit_logs
+      username: "otelcollector"
+      password: "${CLICKHOUSE_PASSWORD}"  # Set via env or Kubernetes secret
+  extensions:
+    # The health_check extension is mandatory for this chart.
+    # Without the health_check extension the collector will fail the readiness and liveliness probes.
+    # The health_check extension can be modified, but should never be removed.
+    health_check:
+      endpoint: ${env:MY_POD_IP}:13133
+  processors:
+    batch: {}
+    # Default memory limiter configuration for the collector based on k8s resource limits.
+    memory_limiter:
+      # check_interval is the time between measurements of memory usage.
+      check_interval: 5s
+      # By default limit_mib is set to 80% of ".Values.resources.limits.memory"
+      limit_percentage: 80
+      # By default spike_limit_mib is set to 25% of ".Values.resources.limits.memory"
+      spike_limit_percentage: 25
+    k8sattributes:
+      auth_type: "serviceAccount"
+      passthrough: false
+      extract:
+        metadata:
+          - k8s.pod.name
+          - k8s.pod.uid
+          - k8s.deployment.name
+          - k8s.namespace.name
+          - k8s.node.name
+          - k8s.pod.start_time
+          - k8s.cluster.uid
+    filter/exclude-ae-apps:
+      logs:
+        exclude:
+          match_type: regexp
+          resource_attributes:
+            - key: k8s.namespace.name
+              value: autoecommerce
+    # 1. Копируем `k8s.container.name` в ресурсный атрибут `ServiceName`
+    resource/add_service_name:
+      attributes:
+        - key: service.name
+          from_attribute: k8s.container.name
+          action: insert
+
+    # 2. Извлекаем уровень severity из body и сохраняем в `SeverityText`
+    transform/extract_severity:
+      error_mode: ignore
+      log_statements:
+        - context: log
+          statements:
+            # Если body содержит "INFO", "DEBUG", "ERROR" — подставляем в SeverityText
+            - set(attributes["severityText"], "INFO") where IsMatch(body, "(?i).*info.*")
+            - set(attributes["severityText"], "DEBUG") where IsMatch(body, "(?i).*debug.*")
+            - set(attributes["severityText"], "ERROR") where IsMatch(body, "(?i).*error.*")
+            - set(attributes["severityText"], "WARN") where IsMatch(body, "(?i).*warn.*")
+#            - set(body, replace_pattern(body, "(?i).*(error|info|debug|warn):?", ""))
+  receivers:
+    filelog:
+      include_file_path: true
+      include:
+        - /var/log/pods/*/*/*.log
+      operators:
+        - id: container-parser
+          type: container
+    filelog/netflow:
+      include:
+        - /var/run/cilium/hubble/events.log
+      operators:
+        - type: json_parser
+          id: parse_json
+          timestamp:
+            parse_from: attributes.time
+            layout_type: gotime
+            layout: '2006-01-02T15:04:05.999999999Z07:00'
+    filelog/auditlog:
+      include:
+        - /var/log/kubernetes/audit.log
+      operators:
+        - type: json_parser
+          id: parse_audit_json
+
+
+    otlp:
+      protocols:
+        grpc:
+          endpoint: ${env:MY_POD_IP}:4317
+        http:
+          endpoint: ${env:MY_POD_IP}:4318
+
+
+    prometheus:
+      config:
+        scrape_configs:
+          # generic prometheus metrics scraper (scrapped when signoz.io pod annotations are set)
+          - job_name: "generic-collector"
+            scrape_interval: 60s
+            kubernetes_sd_configs:
+              - role: pod
+            relabel_configs:
+              - source_labels: [ __meta_kubernetes_pod_annotation_signoz_io_scrape ]
+                action: keep
+                regex: true
+              - source_labels: [ __meta_kubernetes_pod_annotation_signoz_io_path ]
+                action: replace
+                target_label: __metrics_path__
+                regex: (.+)
+              - source_labels: [ __meta_kubernetes_pod_ip, __meta_kubernetes_pod_annotation_signoz_io_port ]
+                action: replace
+                separator: ":"
+                target_label: __address__
+              - target_label: job_name
+                replacement: generic-collector
+              # Uncomment line below to include all labels of the pod
+              # - action: labelmap
+              #   regex: __meta_kubernetes_pod_label_(.+)
+              - source_labels: [ __meta_kubernetes_pod_label_app_kubernetes_io_name ]
+                action: replace
+                target_label: signoz_k8s_name
+              - source_labels: [ __meta_kubernetes_pod_label_app_kubernetes_io_instance ]
+                action: replace
+                target_label: signoz_k8s_instance
+              - source_labels: [ __meta_kubernetes_pod_label_app_kubernetes_io_component ]
+                action: replace
+                target_label: signoz_k8s_component
+              - source_labels: [ __meta_kubernetes_namespace ]
+                action: replace
+                target_label: k8s_namespace_name
+              - source_labels: [ __meta_kubernetes_pod_name ]
+                action: replace
+                target_label: k8s_pod_name
+              - source_labels: [ __meta_kubernetes_pod_uid ]
+                action: replace
+                target_label: k8s_pod_uid
+              - source_labels: [ __meta_kubernetes_pod_container_name ]
+                action: replace
+                target_label: k8s_container_name
+              - source_labels: [ __meta_kubernetes_pod_container_name ]
+                regex: (.+)-init
+                action: drop
+              - source_labels: [ __meta_kubernetes_pod_node_name ]
+                action: replace
+                target_label: k8s_node_name
+              - source_labels: [ __meta_kubernetes_pod_ready ]
+                action: replace
+                target_label: k8s_pod_ready
+              - source_labels: [ __meta_kubernetes_pod_phase ]
+                action: replace
+                target_label: k8s_pod_phase
+    # if internalTelemetryViaOTLP.metrics.enabled = true, prometheus receiver will be removed
+#    prometheusremotewrite:
+#      endpoint: "0.0.0.0:9201"
+  service:
+    telemetry:
+      metrics:
+        readers:
+          - pull:
+              exporter:
+                prometheus:
+                  host: ${env:MY_POD_IP}
+                  port: 8888
+    extensions:
+      - health_check
+    pipelines:
+#      debug:
+#        exporters: debug
+
+      logs/cluster:
+        exporters:
+          - clickhouse/cluster_logs
+#          - kafka/cluster_logs
+#          - otlp/signoz
+        processors:
+          - memory_limiter
+          - batch
+          - k8sattributes
+          - filter/exclude-ae-apps
+          - resource/add_service_name
+#          - transform/extract_severity
+        receivers:
+          - filelog
+      logs/ae-app:
+        exporters:
+          - otlp/signoz
+#          - kafka/autoecommerce_logs
+          - clickhouse/autoecommerce_logs
+          - debug
+        processors:
+          - memory_limiter
+          - batch
+        receivers:
+          - otlp
+#
+      metrics:
+        exporters:
+#          - kafka/metrics
+          - clickhouse/metrics
+          - otlp/signoz
+        processors:
+          - memory_limiter
+          - batch
+        receivers:
+          - otlp
+          - prometheus
+
+      traces:
+        exporters:
+#          - kafka/traces
+          - clickhouse/traces
+          - otlp/signoz
+        processors:
+          - memory_limiter
+          - batch
+        receivers:
+          - otlp
+
+      logs/netflow:
+        exporters:
+#          - kafka/traces
+          - clickhouse/netflow
+#          - otlp/signoz
+        processors:
+          - memory_limiter
+          - batch
+        receivers:
+          - filelog/netflow
+
+      logs/auditlog:
+        receivers:
+          - filelog/auditlog
+        processors:
+          - memory_limiter
+          - batch
+        exporters:
+          - clickhouse/auditlog
+
+
+extraManifests:
+  -
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: signoz-otel-collector
+      namespace: ae-monitoring
+    spec:
+      selector:
+        app.kubernetes.io/name: opentelemetry-collector
+      ports:
+        - name: grpc-java
+          port: 4317
+          targetPort: 4317
+  
+
+# Configuration for ports
+# nodePort is also allowed
+ports:
+  otlp:
+    enabled: true
+    containerPort: 4317
+    servicePort: 4317
+    hostPort: 4317
+    protocol: TCP
+    # nodePort: 30317
+    appProtocol: grpc
+  otlp-http:
+    enabled: true
+    containerPort: 4318
+    servicePort: 4318
+    hostPort: 4318
+    protocol: TCP
+  metrics:
+    # The metrics port is disabled by default. However you need to enable the port
+    # in order to use the ServiceMonitor (serviceMonitor.enabled) or PodMonitor (podMonitor.enabled).
+    enabled: false
+    containerPort: 8888
+    servicePort: 8888
+    protocol: TCP
+
+service:
+  enabled: true
+  type: ClusterIP
+  annotations: {}
+
+clusterRole:
+  create: true
+  annotations: {}
+  name: "otel-kubelet-access"
+  rules:
+    # k8sattributes processor requires these permissions
+    - apiGroups: [""]
+      resources: ["pods", "namespaces", "nodes", "persistentvolumeclaims"]
+      verbs: ["get", "list", "watch"]
+    - apiGroups: ["apps"]
+      resources: ["replicasets"]
+      verbs: ["get", "list", "watch"]
+    - apiGroups: ["extensions"]
+      resources: ["replicasets"]
+      verbs: ["get", "list", "watch"]
+    # other processors and receivers require these permissions
+    - apiGroups: [""]
+      resources: ["nodes", "endpoints"]
+      verbs: ["list", "watch"]
+    - apiGroups: ["batch"]
+      resources: ["jobs"]
+      verbs: ["list", "watch"]
+    - apiGroups: [""]
+      resources: ["nodes/proxy"]
+      verbs: ["get"]
+    - apiGroups: [""]
+      resources: ["nodes/stats", "configmaps", "events"]
+      verbs: ["create", "get"]
+    - apiGroups: [""]
+      resources: ["configmaps"]
+      resourceNames: ["otel-container-insight-clusterleader"]
+      verbs: ["get", "update"]
+

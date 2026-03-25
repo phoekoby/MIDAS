@@ -1,0 +1,6 @@
+apiVersion: v2
+name: midas-anomaly-detector
+description: Kubernetes MIDAS Anomaly Detector based on Multimodal Telemetry
+type: application
+version: 0.0.1
+appVersion: "0.0.1"

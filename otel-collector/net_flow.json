@@ -1,0 +1,84 @@
+{
+  "flow": {
+    "time": "2025-06-22T20:42:59.594934995Z",
+    "uuid": "afece9e5-ed5c-46db-b1c7-3b8e64fa6cdd",
+    "verdict": "TRACED",
+    "IP": {
+      "source": "10.0.1.203",
+      "destination": "10.0.1.57",
+      "ipVersion": "IPv4"
+    },
+    "l4": {
+      "UDP": {
+        "source_port": 53
+      }
+    },
+    "source": {
+      "ID": 601,
+      "identity": 55686,
+      "cluster_name": "default",
+      "namespace": "kube-system",
+      "labels": [
+        "k8s:io.cilium.k8s.namespace.labels.kubernetes.io/metadata.name=kube-system",
+        "k8s:io.cilium.k8s.policy.cluster=default",
+        "k8s:io.cilium.k8s.policy.serviceaccount=coredns",
+        "k8s:io.kubernetes.pod.namespace=kube-system",
+        "k8s:k8s-app=kube-dns"
+      ],
+      "pod_name": "coredns-555d846f6-zkx74",
+      "workloads": [
+        {
+          "name": "coredns",
+          "kind": "Deployment"
+        }
+      ]
+    },
+    "destination": {
+      "ID": 496,
+      "identity": 18444,
+      "cluster_name": "default",
+      "namespace": "traefik",
+      "labels": [
+        "k8s:app.kubernetes.io/instance=traefik-traefik",
+        "k8s:app.kubernetes.io/managed-by=Helm",
+        "k8s:app.kubernetes.io/name=traefik",
+        "k8s:helm.sh/chart=traefik-33.2.1",
+        "k8s:io.cilium.k8s.namespace.labels.kubernetes.io/metadata.name=traefik",
+        "k8s:io.cilium.k8s.policy.cluster=default",
+        "k8s:io.cilium.k8s.policy.serviceaccount=traefik",
+        "k8s:io.kubernetes.pod.namespace=traefik"
+      ],
+      "pod_name": "traefik-56d5844ccc-5x7pf",
+      "workloads": [
+        {
+          "name": "traefik",
+          "kind": "Deployment"
+        }
+      ]
+    },
+    "Type": "SOCK",
+    "node_name": "dshishlov-ya-cloud-vm",
+    "node_labels": [
+      "beta.kubernetes.io/arch=amd64",
+      "beta.kubernetes.io/os=linux",
+      "io.cilium.egress-gateway=enabled",
+      "kubernetes.io/arch=amd64",
+      "kubernetes.io/hostname=dshishlov-ya-cloud-vm",
+      "kubernetes.io/os=linux",
+      "longhorn.io/node=true",
+      "node-role.kubernetes.io/control-plane=",
+      "node.kubernetes.io/exclude-from-external-load-balancers=",
+      "node=fast"
+    ],
+    "event_type": {
+      "type": 7,
+      "sub_type": 3
+    },
+    "sock_xlate_point": "SOCK_XLATE_POINT_PRE_DIRECTION_REV",
+    "socket_cookie": "8966512",
+    "cgroup_id": "80061",
+    "Summary": "UDP"
+  },
+  "node_name": "dshishlov-ya-cloud-vm",
+  "time": "2025-06-22T20:42:59.594934995Z"
+}

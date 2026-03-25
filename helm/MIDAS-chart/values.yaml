@@ -1,0 +1,34 @@
+replicaCount: 1
+
+image:
+  repository: anomaly-detector
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+service:
+  type: ClusterIP
+  port: 8080
+
+config:
+  modelPath: /models/saved/temporal_prediction.pt
+  scalerPath: /models/saved/scaler.joblib
+  threshold: 0.99  # val percentile for threshold
+  windowMinutes: 1
+  batchSize: 512
+  logLevel: INFO
+
+persistence:
+  enabled: true
+  existingClaim: ""
+  storageClass: ""
+  size: 1Gi
+  accessModes:
+    - ReadOnlyMany

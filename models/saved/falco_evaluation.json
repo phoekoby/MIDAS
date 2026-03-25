@@ -1,0 +1,184 @@
+{
+  "all": {
+    "detector": "Falco (all)",
+    "feature": "feat_falco_alerts",
+    "pr_auc": 0.00791805653829307,
+    "roc_auc": 0.48713659828827605,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "per_scenario": {
+      "s10_exfiltration": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 23
+      },
+      "s11_brute_force": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 26
+      },
+      "s12_sql_injection": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 12
+      },
+      "s13_cronjob_persistence": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 19
+      },
+      "s14_masquerading": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 14
+      },
+      "s15_resource_discovery": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 15
+      },
+      "s1_cryptominer": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 51
+      },
+      "s2_secrets_enum": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 42
+      },
+      "s3_privileged_pod": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 46
+      },
+      "s4_network_scan": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 44
+      },
+      "s5_exec_storm": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 81
+      },
+      "s6_lateral_move": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 10
+      },
+      "s7_oom_control": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 49
+      },
+      "s8_http_error_storm": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 27
+      },
+      "s9_rbac_escalation": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 11
+      }
+    },
+    "n_total": 59358,
+    "n_attack": 470,
+    "n_falco_triggered": 1515,
+    "n_true_positive": 0,
+    "n_false_positive": 1515
+  },
+  "critical": {
+    "detector": "Falco (critical)",
+    "feature": "feat_falco_critical",
+    "pr_auc": 0.00791805653829307,
+    "roc_auc": 0.4961282434451841,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "per_scenario": {
+      "s10_exfiltration": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 23
+      },
+      "s11_brute_force": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 26
+      },
+      "s12_sql_injection": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 12
+      },
+      "s13_cronjob_persistence": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 19
+      },
+      "s14_masquerading": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 14
+      },
+      "s15_resource_discovery": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 15
+      },
+      "s1_cryptominer": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 51
+      },
+      "s2_secrets_enum": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 42
+      },
+      "s3_privileged_pod": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 46
+      },
+      "s4_network_scan": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 44
+      },
+      "s5_exec_storm": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 81
+      },
+      "s6_lateral_move": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 10
+      },
+      "s7_oom_control": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 49
+      },
+      "s8_http_error_storm": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 27
+      },
+      "s9_rbac_escalation": {
+        "recall": 0.0,
+        "detected": 0,
+        "total": 11
+      }
+    },
+    "n_total": 59358,
+    "n_attack": 470,
+    "n_falco_triggered": 456,
+    "n_true_positive": 0,
+    "n_false_positive": 456
+  }
+}

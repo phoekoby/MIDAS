@@ -1,0 +1,9 @@
+scenario,n_windows,Audit_dominant_pct,Logs_dominant_pct,Metrics_dominant_pct,Network_dominant_pct,dominant_modality
+s10_exfiltration,1,1.0,0.0,0.0,0.0,Audit
+s11_brute_force,2,1.0,0.0,0.0,0.0,Audit
+s12_sql_injection,5,0.6,0.0,0.0,0.4,Network
+s2_secrets_enum,5,0.4,0.0,0.4,0.2,Network
+s3_privileged_pod,8,0.625,0.0,0.375,0.0,Audit
+s4_network_scan,8,0.625,0.0,0.375,0.0,Audit
+s5_exec_storm,15,0.7333333333333333,0.0,0.2,0.06666666666666667,Audit
+s6_lateral_move,1,1.0,0.0,0.0,0.0,Audit

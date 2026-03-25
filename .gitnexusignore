@@ -1,0 +1,76 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.env/
+*.egg-info/
+.eggs/
+*.egg
+dist/
+build/
+
+# Byte-compiled / optimized / DLL files
+*.pyc
+*.pyo
+
+# Testing / Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+
+# Type checkers / Linters
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Generated data / outputs
+*.parquet
+*.log
+
+# CSVs in general are ignored, but experiment results are tracked
+*.csv
+!models/saved/*.csv
+
+# IDE / Editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Secrets / Config
+.env
+.env.local
+*.secret
+
+# Model artifacts (large binaries — reproduce via train_all.py)
+models/saved/*.pt
+models/saved/*.pkl
+models/saved/*.joblib
+models/saved/*.npy
+models/saved/archive/
+
+# Keep plots in repo (visual evidence)
+!models/saved/plots/
+
+# Claude Code
+.claude/
+
+# Word documents (thesis-specific, not part of codebase)
+*.docx

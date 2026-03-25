@@ -1,0 +1,6 @@
+model,TP,overlap_Attn-MFA,overlap_DeepSAD,only_Attn-MFA_vs_DeepSAD,overlap_EarlyFusion,only_Attn-MFA_vs_EarlyFusion,overlap_USAD,only_Attn-MFA_vs_USAD,overlap_Temporal,only_Attn-MFA_vs_Temporal,only_DeepSAD_vs_Attn-MFA,only_DeepSAD_vs_EarlyFusion,only_DeepSAD_vs_USAD,only_DeepSAD_vs_Temporal,only_EarlyFusion_vs_Attn-MFA,only_EarlyFusion_vs_DeepSAD,only_EarlyFusion_vs_USAD,only_EarlyFusion_vs_Temporal,only_USAD_vs_Attn-MFA,only_USAD_vs_DeepSAD,only_USAD_vs_EarlyFusion,only_USAD_vs_Temporal,only_Temporal_vs_Attn-MFA,only_Temporal_vs_DeepSAD,only_Temporal_vs_EarlyFusion,only_Temporal_vs_USAD
+Attn-MFA,350,350,341,9.0,348,2.0,296,54.0,296,54.0,,,,,,,,,,,,,,,,
+DeepSAD,355,341,355,,348,,296,,294,,14.0,7.0,59.0,61.0,,,,,,,,,,,,
+EarlyFusion,378,348,348,,378,,296,,307,,,,,,30.0,30.0,82.0,71.0,,,,,,,,
+USAD,296,296,296,,296,,296,,269,,,,,,,,,,0.0,0.0,0.0,27.0,,,,
+Temporal,353,296,294,,307,,269,,353,,,,,,,,,,,,,,57.0,59.0,46.0,84.0

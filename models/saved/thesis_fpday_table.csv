@@ -1,0 +1,6 @@
+Model,F1-opt Threshold,FP/day,Precision,Recall
+Attn-MFA (base),0.1753,4.4,0.660,0.745
+DeepSAD,79.3515,4.6,0.655,0.755
+Early Fusion,0.0181,4.2,0.690,0.804
+USAD,0.1740,2.2,0.767,0.630
+Temporal Pred,0.1826,4.2,0.683,0.785

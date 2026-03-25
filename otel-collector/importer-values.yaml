@@ -1,0 +1,114 @@
+image:
+  repository: "ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib"
+  tag: "0.128.0"
+#command:
+#  name: "otelcol"
+
+nameOverride: ""
+fullnameOverride: ""
+
+mode: "deployment"
+
+config:
+  exporters:
+    clickhouse:
+      endpoint: tcp://clickhouse.ae-monitoring.svc.cluster.local:9000
+      database: default
+      ttl : 24h
+      logs_table_name: ae_logs
+      metrics_table_name: ae_metrics
+      traces_table_name: ae_traces
+      username: "clickhouse"
+      password: "Du9npdsO1m6u"
+    debug: {}
+
+
+  extensions:
+    health_check:
+      endpoint: ${env:MY_POD_IP}:13133
+  processors:
+    batch: {}
+    # Default memory limiter configuration for the collector based on k8s resource limits.
+    memory_limiter:
+      check_interval: 5s
+      limit_percentage: 80
+      spike_limit_percentage: 25
+
+  receivers:
+    kafka/ae_logs:
+      brokers: [ kafka.kafka.svc.cluster.local:9092 ]
+      topic: ae-logs
+      logs:
+        topic: ae-logs
+        encoding: otlp_json
+    kafka/cluster_logs:
+      brokers: [ kafka.kafka.svc.cluster.local:9092 ]
+      logs:
+        topic: cluster-logs
+        encoding: otlp_json
+    kafka/traces:
+      brokers: [ kafka.kafka.svc.cluster.local:9092 ]
+      traces:
+        topic: ae-traces
+        encoding: otlp_json
+    kafka/metrics:
+      brokers: [ kafka.kafka.svc.cluster.local:9092 ]
+      metrics:
+        topic: ae-metrics
+        encoding: otlp_json
+
+  service:
+    telemetry:
+      metrics:
+        readers:
+          - pull:
+              exporter:
+                prometheus:
+                  host: ${env:MY_POD_IP}
+                  port: 8888
+    extensions:
+      - health_check
+    pipelines:
+      logs/cluster:
+        exporters:
+          - clickhouse
+          - debug
+        processors:
+          - memory_limiter
+          - batch
+        receivers:
+          - kafka/cluster_logs
+      logs/ae-app:
+        exporters:
+          - clickhouse
+          - debug
+        processors:
+          - memory_limiter
+          - batch
+        receivers:
+          - kafka/ae_logs
+      metrics:
+        exporters:
+          - clickhouse
+          - debug
+        processors:
+          - memory_limiter
+          - batch
+        receivers:
+          - kafka/metrics
+      traces:
+        exporters:
+          - clickhouse
+          - debug
+        processors:
+          - memory_limiter
+          - batch
+        receivers:
+          - kafka/traces
+
+
+
+service:
+  enabled: true
+  type: ClusterIP
+  annotations: {}

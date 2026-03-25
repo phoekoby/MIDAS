@@ -1,0 +1,131 @@
+# setup_victim_ns.yaml — Тестовый namespace с фиктивными workloads для attack scenarios
+#
+# Создаёт namespace "victim-app" с несколькими запущенными подами:
+#   - victim-web:   nginx (для S5 exec storm — есть /bin/sh)
+#   - victim-api:   python sleep loop (для S5 exec storm)
+#   - victim-worker: busybox sleep (лёгкий, для S5)
+#
+# Применить:
+#   kubectl apply -f attacks/setup_victim_ns.yaml
+#
+# Проверить:
+#   kubectl get pods -n victim-app
+#
+# Удалить (после завершения экспериментов):
+#   kubectl delete namespace victim-app
+# ---
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: victim-app
+  labels:
+    purpose: attack-simulation
+    managed-by: cluster-anomaly-analyzer
+
+---
+# victim-web: nginx — реалистичный web-сервис, есть /bin/sh для S5 exec storm
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: victim-web
+  namespace: victim-app
+  labels:
+    app: victim-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: victim-web
+  template:
+    metadata:
+      labels:
+        app: victim-web
+    spec:
+      containers:
+      - name: web
+        image: nginx:stable-alpine
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "32Mi"
+          limits:
+            cpu: "200m"
+            memory: "64Mi"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: victim-web
+  namespace: victim-app
+spec:
+  selector:
+    app: victim-web
+  ports:
+  - port: 80
+    targetPort: 80
+
+---
+# victim-api: python — имитирует backend-сервис, есть python3/sh для S5
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: victim-api
+  namespace: victim-app
+  labels:
+    app: victim-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: victim-api
+  template:
+    metadata:
+      labels:
+        app: victim-api
+    spec:
+      containers:
+      - name: api
+        image: python:3.11-slim
+        command: ["python3", "-c", "import time; [time.sleep(60) for _ in iter(int, 1)]"]
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "64Mi"
+          limits:
+            cpu: "200m"
+            memory: "128Mi"
+
+---
+# victim-worker: busybox — имитирует background worker
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: victim-worker
+  namespace: victim-app
+  labels:
+    app: victim-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: victim-worker
+  template:
+    metadata:
+      labels:
+        app: victim-worker
+    spec:
+      containers:
+      - name: worker
+        image: busybox:stable
+        command: ["sh", "-c", "while true; do sleep 30; done"]
+        resources:
+          requests:
+            cpu: "10m"
+            memory: "16Mi"
+          limits:
+            cpu: "100m"
+            memory: "32Mi"
